@@ -1,25 +1,27 @@
 {
-  "name": "veracode-pipeline-scan-github-action",
+  "name": "veracode-pipeline-scan-standalone",
   "version": "0.0.1",
-  "description": "Veracode Pipeline Scan Action",
+  "description": "Veracode Pipeline Scan Standalone CLI Tool",
   "main": "./dist/index.js",
+  "bin": {
+    "veracode-pipeline-scan": "./dist/index.js"
+  },
   "scripts": {
+    "build": "ncc build src/index.ts -o dist --source-map --license licenses.txt",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "author": "Veracode",
   "license": "MIT",
   "dependencies": {
-    "@actions/artifact": "^2.1.4",
-    "@actions/core": "^1.10.0",
-    "@actions/github": "^5.1.1",
     "axios": "^1.7.9",
     "https-proxy-agent": "^7.0.6",
     "sjcl": "^1.0.8",
-    "typescript": "^4.7.4",
     "undici": "^7.11.0"
   },
   "devDependencies": {
     "@types/node": "^18.19.34",
-    "@types/sjcl": "^1.0.32"
+    "@types/sjcl": "^1.0.32",
+    "@vercel/ncc": "^0.38.1",
+    "typescript": "^4.7.4"
   }
 }

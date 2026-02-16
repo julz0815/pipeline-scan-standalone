@@ -1,17 +1,15 @@
 #!/usr/bin/env node
-import { exec, execSync, spawn } from "child_process";
-import * as core from '@actions/core'
-import { env } from "process";
+import { execSync } from "child_process";
 
 
 
 export function commitBasline (parameters:any)  {
 
     if ( parameters.store_baseline_file_branch == "" || parameters.create_baseline_from == "" ){
-        core.info('To store a baseline file you need to set the parameters "store_baseline_file_branch" and "create_baseline_from" in order to work correctly')
+        console.log('To store a baseline file you need to set the parameters "store_baseline_file_branch" and "create_baseline_from" in order to work correctly')
     }
     else {
-        core.info('Creating git command to push file')
+        console.log('Creating git command to push file')
 
         let baselineFileName = ""
         if( parameters.create_baseline_from == "standard"){
@@ -21,12 +19,12 @@ export function commitBasline (parameters:any)  {
             baselineFileName = "filtered_results.json"
         }
 
-        core.info('Baseline from : '+baselineFileName)
+        console.log('Baseline from : '+baselineFileName)
         if (parameters.debug == 1 ){
-            core.info('---- DEBUG OUTPUT START ----')
-            core.info('---- commit.ts / commitBasline() ----')
-            core.info('---- Baseline file generated from '+baselineFileName)
-            core.info('---- DEBUG OUTPUT END ----')
+            console.log('---- DEBUG OUTPUT START ----')
+            console.log('---- commit.ts / commitBasline() ----')
+            console.log('---- Baseline file generated from '+baselineFileName)
+            console.log('---- DEBUG OUTPUT END ----')
         }
 
         //CI_COMMIT_AUTHOR
@@ -45,8 +43,12 @@ export function commitBasline (parameters:any)  {
                             `
         */
 
-        let gitCommand = `git config --global user.name "${ process.env.GITHUB_ACTOR }"
-        git config --global user.email "username@users.noreply.github.com"
+        // Use GIT_USER_NAME and GIT_USER_EMAIL env vars, or defaults
+        const gitUserName = process.env.GIT_USER_NAME || process.env.GITHUB_ACTOR || 'Pipeline Scan'
+        const gitUserEmail = process.env.GIT_USER_EMAIL || 'pipeline-scan@veracode.com'
+        
+        let gitCommand = `git config --global user.name "${gitUserName}"
+        git config --global user.email "${gitUserEmail}"
         git add "${baselineFileName}"
         git stash push -- ${baselineFileName}
         git pull origin ${parameters.store_baseline_file_branch} || echo "Couldn't find remote branch"
@@ -54,13 +56,13 @@ export function commitBasline (parameters:any)  {
         git commit -m "Veracode Baseline File push from pipeline"
         git push origin HEAD:${parameters.store_baseline_file_branch} --force-with-lease`
 
-        core.info('Git Command: '+gitCommand)
+        console.log('Git Command: '+gitCommand)
         
         if (parameters.debug == 1 ){
-            core.info('---- DEBUG OUTPUT START ----')
-            core.info('---- commit.ts / commitBasline() ----')
-            core.info('---- Git Command: '+gitCommand)
-            core.info('---- DEBUG OUTPUT END ----')
+            console.log('---- DEBUG OUTPUT START ----')
+            console.log('---- commit.ts / commitBasline() ----')
+            console.log('---- Git Command: '+gitCommand)
+            console.log('---- DEBUG OUTPUT END ----')
         }
         
         

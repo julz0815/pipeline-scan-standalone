@@ -1,4 +1,3 @@
-import * as core from '@actions/core'
 import { runScan, getPolicyFile } from './pipeline-scan'
 import * as auth from './auth'
 //import { calculateAuthorizationHeader } from './veracode-hmac'
@@ -14,12 +13,12 @@ export async function checkParameters (parameters:any):Promise<string>  {
         const proxyPass = process.env.PROXY_PASS;
 
         if (parameters.debug == 1) {
-            core.info('---- DEBUG OUTPUT START ----')
-            core.info('---- check-parameters.ts / buildJavaCommand() - proxy settings ----')
-            core.info('---- Proxy Host: ' + proxyHost)
-            core.info('---- Proxy Port: ' + proxyPort)
-            core.info('---- Proxy User: ' + (proxyUser || 'Not set'))
-            core.info('---- DEBUG OUTPUT END ----')
+            console.log('---- DEBUG OUTPUT START ----')
+            console.log('---- check-parameters.ts / buildJavaCommand() - proxy settings ----')
+            console.log('---- Proxy Host: ' + proxyHost)
+            console.log('---- Proxy Port: ' + proxyPort)
+            console.log('---- Proxy User: ' + (proxyUser || 'Not set'))
+            console.log('---- DEBUG OUTPUT END ----')
         }
         
         if (proxyHost && proxyPort) {
@@ -35,12 +34,12 @@ export async function checkParameters (parameters:any):Promise<string>  {
             }
             
             if (parameters.debug == 1) {
-                core.info('---- DEBUG OUTPUT START ----')
-                core.info('---- check-parameters.ts / buildJavaCommand() - proxy settings ----')
-                core.info('---- Proxy Host: ' + proxyHost)
-                core.info('---- Proxy Port: ' + proxyPort)
-                core.info('---- Proxy User: ' + (proxyUser || 'Not set'))
-                core.info('---- DEBUG OUTPUT END ----')
+                console.log('---- DEBUG OUTPUT START ----')
+                console.log('---- check-parameters.ts / buildJavaCommand() - proxy settings ----')
+                console.log('---- Proxy Host: ' + proxyHost)
+                console.log('---- Proxy Port: ' + proxyPort)
+                console.log('---- Proxy User: ' + (proxyUser || 'Not set'))
+                console.log('---- DEBUG OUTPUT END ----')
             }
             
             return baseCommand.replace('java -jar', `java${proxyArgs} -jar`);
@@ -50,31 +49,31 @@ export async function checkParameters (parameters:any):Promise<string>  {
     }
 
     if (parameters.debug == 1 ){
-        core.info('---- DEBUG OUTPUT START ----')
-        core.info('---- check-parameters.ts / checkParameters() ----')
-        core.info('---- '+JSON.stringify(parameters))
-        core.info('---- DEBUG OUTPUT END ----')
+        console.log('---- DEBUG OUTPUT START ----')
+        console.log('---- check-parameters.ts / checkParameters() ----')
+        console.log('---- '+JSON.stringify(parameters))
+        console.log('---- DEBUG OUTPUT END ----')
     }
 
     let scanCommand:string = buildJavaCommand('java -jar pipeline-scan.jar -vid '+parameters.vid+' -vkey '+parameters.vkey)
     let policyCommand:string = ""
 
     if ( parameters.veracode_policy_name !="" ){
-        core.info('Veracode Policy evaluation is required')
-        core.info('Check the region to select the correct platform')
+        console.log('Veracode Policy evaluation is required')
+        console.log('Check the region to select the correct platform')
         if ( parameters.vid.startsWith('vera01ei-') ){
             var apiUrl = 'api.veracode.eu'
             var cleanedID = parameters.vid?.replace('vera01ei-','') ?? '';
             var cleanedKEY = parameters.vkey?.replace('vera01es-','') ?? '';
-            core.info('Region: EU')
+            console.log('Region: EU')
         }
         else {
             var apiUrl = 'api.veracode.com'
             var cleanedID = parameters.vid
             var cleanedKEY = parameters.vkey
-            core.info('Region: US')
+            console.log('Region: US')
         }
-        core.info('Check whether a built-in or a custom policy is required')
+        console.log('Check whether a built-in or a custom policy is required')
 
         
         const uriPath = '/appsec/v1/policies'
@@ -83,14 +82,14 @@ export async function checkParameters (parameters:any):Promise<string>  {
         const appUrl = apiUrl+uriPath+queryparams
         //const headers = {'Authorization':auth.generateHeader(appUrl, 'GET', apiUrl, cleanedID, cleanedKEY)}
 
-        core.info('---- DEBUG OUTPUT START ----')
-        core.info('---- check-parameters.ts / checkParameters() - if veracode_policy_name is set - show parameters ----')
-        core.info('---- Response Data ----')
-        core.info('---- URI Path: '+uriPath)
-        core.info('---- Query Params: '+queryparams)
-        core.info('---- Path: '+path)
-        core.info('---- App Url: '+appUrl)
-        core.info('---- DEBUG OUTPUT END ----')
+        console.log('---- DEBUG OUTPUT START ----')
+        console.log('---- check-parameters.ts / checkParameters() - if veracode_policy_name is set - show parameters ----')
+        console.log('---- Response Data ----')
+        console.log('---- URI Path: '+uriPath)
+        console.log('---- Query Params: '+queryparams)
+        console.log('---- Path: '+path)
+        console.log('---- App Url: '+appUrl)
+        console.log('---- DEBUG OUTPUT END ----')
 
 
 //        try {
@@ -99,14 +98,14 @@ export async function checkParameters (parameters:any):Promise<string>  {
                            process.env.https_proxy || process.env.HTTPS_PROXY;
             
             if (parameters.debug == 1) {
-                core.info('---- DEBUG OUTPUT START ----')
-                core.info('---- check-parameters.ts / checkParameters() - proxy detection ----')
-                core.info('---- Proxy detected: ' + (hasProxy ? 'Yes' : 'No'))
+                console.log('---- DEBUG OUTPUT START ----')
+                console.log('---- check-parameters.ts / checkParameters() - proxy detection ----')
+                console.log('---- Proxy detected: ' + (hasProxy ? 'Yes' : 'No'))
                 if (hasProxy) {
-                    core.info('---- HTTP_PROXY: ' + (process.env.http_proxy || process.env.HTTP_PROXY || 'Not set'))
-                    core.info('---- HTTPS_PROXY: ' + (process.env.https_proxy || process.env.HTTPS_PROXY || 'Not set'))
+                    console.log('---- HTTP_PROXY: ' + (process.env.http_proxy || process.env.HTTP_PROXY || 'Not set'))
+                    console.log('---- HTTPS_PROXY: ' + (process.env.https_proxy || process.env.HTTPS_PROXY || 'Not set'))
                 }
-                core.info('---- DEBUG OUTPUT END ----')
+                console.log('---- DEBUG OUTPUT END ----')
             }
             
             const fetchOptions: any = {
@@ -120,17 +119,17 @@ export async function checkParameters (parameters:any):Promise<string>  {
             if (!hasProxy) {
                 fetchOptions.autoSelectFamily = true;
                 if (parameters.debug == 1) {
-                    core.info('---- DEBUG OUTPUT START ----')
-                    core.info('---- check-parameters.ts / checkParameters() - using autoSelectFamily ----')
-                    core.info('---- autoSelectFamily: true (no proxy detected)')
-                    core.info('---- DEBUG OUTPUT END ----')
+                    console.log('---- DEBUG OUTPUT START ----')
+                    console.log('---- check-parameters.ts / checkParameters() - using autoSelectFamily ----')
+                    console.log('---- autoSelectFamily: true (no proxy detected)')
+                    console.log('---- DEBUG OUTPUT END ----')
                 }
             } else {
                 if (parameters.debug == 1) {
-                    core.info('---- DEBUG OUTPUT START ----')
-                    core.info('---- check-parameters.ts / checkParameters() - proxy detected, skipping autoSelectFamily ----')
-                    core.info('---- autoSelectFamily: false (proxy detected)')
-                    core.info('---- DEBUG OUTPUT END ----')
+                    console.log('---- DEBUG OUTPUT START ----')
+                    console.log('---- check-parameters.ts / checkParameters() - proxy detected, skipping autoSelectFamily ----')
+                    console.log('---- autoSelectFamily: false (proxy detected)')
+                    console.log('---- DEBUG OUTPUT END ----')
                 }
             }
             
@@ -152,36 +151,36 @@ export async function checkParameters (parameters:any):Promise<string>  {
                 agent = new ProxyAgent(proxyUrl);
                 
                 if (parameters.debug == 1) {
-                    core.info('---- DEBUG OUTPUT START ----')
-                    core.info('---- check-parameters.ts / checkParameters() - proxy agent configuration ----')
-                    core.info('---- Proxy Host: ' + proxyHost)
-                    core.info('---- Proxy Port: ' + proxyPort)
-                    core.info('---- Proxy User: ' + (proxyUser || 'Not set'))
-                    core.info('---- Proxy Pass: ' + (proxyPass ? 'Set' : 'Not set'))
-                    core.info('---- Proxy URL: ' + (proxyUser && proxyPass ? 'http://[USER]:[PASS]@' + proxyHost + ':' + proxyPort : proxyUrl))
-                    core.info('---- Agent Created: ' + (agent ? 'Yes' : 'No'))
-                    core.info('---- Agent Type: ' + agent.constructor.name)
-                    core.info('---- DEBUG OUTPUT END ----')
+                    console.log('---- DEBUG OUTPUT START ----')
+                    console.log('---- check-parameters.ts / checkParameters() - proxy agent configuration ----')
+                    console.log('---- Proxy Host: ' + proxyHost)
+                    console.log('---- Proxy Port: ' + proxyPort)
+                    console.log('---- Proxy User: ' + (proxyUser || 'Not set'))
+                    console.log('---- Proxy Pass: ' + (proxyPass ? 'Set' : 'Not set'))
+                    console.log('---- Proxy URL: ' + (proxyUser && proxyPass ? 'http://[USER]:[PASS]@' + proxyHost + ':' + proxyPort : proxyUrl))
+                    console.log('---- Agent Created: ' + (agent ? 'Yes' : 'No'))
+                    console.log('---- Agent Type: ' + agent.constructor.name)
+                    console.log('---- DEBUG OUTPUT END ----')
                 }
             }
             
             // Debug fetch configuration before making the request
             if (parameters.debug == 1) {
-                core.info('---- DEBUG OUTPUT START ----')
-                core.info('---- check-parameters.ts / checkParameters() - fetch configuration ----')
-                core.info('---- Fetch URL: https://' + apiUrl + uriPath + queryparams)
-                core.info('---- Target Host: ' + apiUrl)
-                core.info('---- Fetch Method: ' + fetchOptions.method)
-                core.info('---- Fetch Headers: ' + JSON.stringify(fetchOptions.headers))
-                core.info('---- AutoSelectFamily: ' + (fetchOptions.autoSelectFamily ? 'true' : 'false'))
-                core.info('---- Dispatcher Used: ' + (agent ? 'Yes' : 'No'))
-                core.info('---- Timeout: 60 seconds')
+                console.log('---- DEBUG OUTPUT START ----')
+                console.log('---- check-parameters.ts / checkParameters() - fetch configuration ----')
+                console.log('---- Fetch URL: https://' + apiUrl + uriPath + queryparams)
+                console.log('---- Target Host: ' + apiUrl)
+                console.log('---- Fetch Method: ' + fetchOptions.method)
+                console.log('---- Fetch Headers: ' + JSON.stringify(fetchOptions.headers))
+                console.log('---- AutoSelectFamily: ' + (fetchOptions.autoSelectFamily ? 'true' : 'false'))
+                console.log('---- Dispatcher Used: ' + (agent ? 'Yes' : 'No'))
+                console.log('---- Timeout: 60 seconds')
                 if (agent) {
-                    core.info('---- Connection will go through proxy')
+                    console.log('---- Connection will go through proxy')
                 } else {
-                    core.info('---- Connection will go directly to target')
+                    console.log('---- Connection will go directly to target')
                 }
-                core.info('---- DEBUG OUTPUT END ----')
+                console.log('---- DEBUG OUTPUT END ----')
             }
             
             try {
@@ -199,108 +198,108 @@ export async function checkParameters (parameters:any):Promise<string>  {
                 }
                 
                 if (parameters.debug == 1 ){
-                    core.info('---- DEBUG OUTPUT START ----')
-                    core.info('---- check-parameters.ts / checkParameters() - fetch response details ----')
-                    core.info('---- Response Status: ' + response.status)
-                    core.info('---- Response Status Text: ' + response.statusText)
-                    core.info('---- Response URL: ' + response.url)
-                    core.info('---- Response Headers: ' + JSON.stringify(Object.fromEntries(response.headers.entries())))
-                    core.info('---- Response OK: ' + response.ok)
-                    core.info('---- Response Type: ' + response.type)
-                    core.info('---- DEBUG OUTPUT END ----')
+                    console.log('---- DEBUG OUTPUT START ----')
+                    console.log('---- check-parameters.ts / checkParameters() - fetch response details ----')
+                    console.log('---- Response Status: ' + response.status)
+                    console.log('---- Response Status Text: ' + response.statusText)
+                    console.log('---- Response URL: ' + response.url)
+                    console.log('---- Response Headers: ' + JSON.stringify(Object.fromEntries(response.headers.entries())))
+                    console.log('---- Response OK: ' + response.ok)
+                    console.log('---- Response Type: ' + response.type)
+                    console.log('---- DEBUG OUTPUT END ----')
                 }
                 
                 const responseData = await response.json();
                 
                 if (parameters.debug == 1 ){
-                    core.info('---- DEBUG OUTPUT START ----')
-                    core.info('---- check-parameters.ts / checkParameters() - find the policy via API----')
-                    core.info('---- Response Data ----')
-                    core.info(JSON.stringify(responseData))
-                    core.info('---- DEBUG OUTPUT END ----')
+                    console.log('---- DEBUG OUTPUT START ----')
+                    console.log('---- check-parameters.ts / checkParameters() - find the policy via API----')
+                    console.log('---- Response Data ----')
+                    console.log(JSON.stringify(responseData))
+                    console.log('---- DEBUG OUTPUT END ----')
                 }
 
                 if ( responseData.page.total_elements != '0' ){
 
                     if ( responseData._embedded.policy_versions[0].type == 'BUILTIN' ){
-                        core.info('Built-in Policy is required')
-                        core.info('Setting policy to '+parameters.veracode_policy_name)
+                        console.log('Built-in Policy is required')
+                        console.log('Setting policy to '+parameters.veracode_policy_name)
                         scanCommand += ' --policy_name "'+parameters.veracode_policy_name+'"'
                     }
                     else if ( responseData._embedded.policy_versions[0].type == 'CUSTOMER' ){
-                        core.info('Custom Policy is required')
-                        core.info('Downloading custom policy file and setting policy to '+parameters.veracode_policy_name)
+                        console.log('Custom Policy is required')
+                        console.log('Downloading custom policy file and setting policy to '+parameters.veracode_policy_name)
 
 
                         policyCommand = buildJavaCommand('java -jar pipeline-scan.jar -vid '+parameters.vid+' -vkey '+parameters.vkey+' --request_policy "'+parameters.veracode_policy_name+'"')
                         const policyDownloadOutput = await getPolicyFile(policyCommand,parameters)
 
                         if (parameters.debug == 1 ){
-                            core.info('---- DEBUG OUTPUT START ----')
-                            core.info('---- check-parameters.ts / checkParameters() - if veracode_policy_name is set and custom policy is required ----')
-                            core.info('---- Policy Download command: '+policyCommand)
-                            core.info('---- Policy Downlaod Output: '+policyDownloadOutput)
-                            core.info('---- DEBUG OUTPUT END ----')
+                            console.log('---- DEBUG OUTPUT START ----')
+                            console.log('---- check-parameters.ts / checkParameters() - if veracode_policy_name is set and custom policy is required ----')
+                            console.log('---- Policy Download command: '+policyCommand)
+                            console.log('---- Policy Downlaod Output: '+policyDownloadOutput)
+                            console.log('---- DEBUG OUTPUT END ----')
                         }
 
                         var policyFileName = parameters.veracode_policy_name.replace(/ /gi, "_")
-                        core.info('Policy Filen Name: '+policyFileName)
+                        console.log('Policy Filen Name: '+policyFileName)
                         scanCommand += " --policy_file "+policyFileName+".json"
                     }
                 }
                 else if ( responseData.page.total_elements == undefined ){
-                    core.info('Something went wrong with fetching the correct policy')
+                    console.log('Something went wrong with fetching the correct policy')
                 }
                 else {
-                    core.info('NO POLICY FOUND - NO POLICY WILL BE USED TO RATE FINDINGS')
+                    console.log('NO POLICY FOUND - NO POLICY WILL BE USED TO RATE FINDINGS')
                 }
             } catch (err: any) {
                 clearTimeout(timeoutId);
                 
                 // Always show error details in debug mode
                 if (parameters.debug == 1) {
-                    core.info('---- DEBUG OUTPUT START ----')
-                    core.info('---- check-parameters.ts / checkParameters() - fetch error details ----')
-                    core.info('---- Error Name: ' + err.name)
-                    core.info('---- Error Message: ' + err.message)
-                    core.info('---- Error Stack: ' + err.stack)
-                    core.info('---- Error Code: ' + (err.code || 'Not set'))
+                    console.log('---- DEBUG OUTPUT START ----')
+                    console.log('---- check-parameters.ts / checkParameters() - fetch error details ----')
+                    console.log('---- Error Name: ' + err.name)
+                    console.log('---- Error Message: ' + err.message)
+                    console.log('---- Error Stack: ' + err.stack)
+                    console.log('---- Error Code: ' + (err.code || 'Not set'))
                     
                     // Extract nested cause information
                     if (err.cause) {
-                        core.info('---- Error Cause Name: ' + err.cause.name)
-                        core.info('---- Error Cause Message: ' + err.cause.message)
-                        core.info('---- Error Cause Code: ' + (err.cause.code || 'Not set'))
-                        core.info('---- Error Cause Stack: ' + err.cause.stack)
+                        console.log('---- Error Cause Name: ' + err.cause.name)
+                        console.log('---- Error Cause Message: ' + err.cause.message)
+                        console.log('---- Error Cause Code: ' + (err.cause.code || 'Not set'))
+                        console.log('---- Error Cause Stack: ' + err.cause.stack)
                         
                         // Check for additional nested cause
                         if (err.cause.cause) {
-                            core.info('---- Error Cause Cause Name: ' + err.cause.cause.name)
-                            core.info('---- Error Cause Cause Message: ' + err.cause.cause.message)
-                            core.info('---- Error Cause Cause Code: ' + (err.cause.cause.code || 'Not set'))
+                            console.log('---- Error Cause Cause Name: ' + err.cause.cause.name)
+                            console.log('---- Error Cause Cause Message: ' + err.cause.cause.message)
+                            console.log('---- Error Cause Cause Code: ' + (err.cause.cause.code || 'Not set'))
                         }
                     }
                     
                     // Try to extract any available response information
                     if (err.response) {
-                        core.info('---- Response Status: ' + err.response.status)
-                        core.info('---- Response Status Text: ' + err.response.statusText)
-                        core.info('---- Response URL: ' + err.response.url)
+                        console.log('---- Response Status: ' + err.response.status)
+                        console.log('---- Response Status Text: ' + err.response.statusText)
+                        console.log('---- Response URL: ' + err.response.url)
                         try {
-                            core.info('---- Response Data: ' + JSON.stringify(err.response, (key, value) => {
+                            console.log('---- Response Data: ' + JSON.stringify(err.response, (key, value) => {
                                 if (typeof value === 'function' || value === undefined) {
                                     return '[Function or Undefined]';
                                 }
                                 return value;
                             }))
                         } catch (e) {
-                            core.info('---- Response Data: [Error serializing response]')
+                            console.log('---- Response Data: [Error serializing response]')
                         }
                     }
                     
                     // Log the entire error object for debugging
                     try {
-                        core.info('---- Full Error Object: ' + JSON.stringify(err, (key, value) => {
+                        console.log('---- Full Error Object: ' + JSON.stringify(err, (key, value) => {
                             if (typeof value === 'function' || value === undefined) {
                                 return '[Function or Undefined]';
                             }
@@ -310,29 +309,29 @@ export async function checkParameters (parameters:any):Promise<string>  {
                             return value;
                         }, 2))
                     } catch (e) {
-                        core.info('---- Full Error Object: [Error serializing error object]')
+                        console.log('---- Full Error Object: [Error serializing error object]')
                     }
                     
-                    core.info('---- DEBUG OUTPUT END ----')
+                    console.log('---- DEBUG OUTPUT END ----')
                 }
                 
                 if (err.name === 'AbortError') {
-                    core.info('Request timed out after 30 seconds');
-                    core.info('This might be due to proxy configuration issues');
+                    console.log('Request timed out after 30 seconds');
+                    console.log('This might be due to proxy configuration issues');
                 } else {
-                    core.info('API request failed: ' + err.message);
+                    console.log('API request failed: ' + err.message);
                 }
                 
                 // Continue execution without policy evaluation
-                core.info('Continuing without policy evaluation due to API error');
+                console.log('Continuing without policy evaluation due to API error');
             }
 /*
         } catch (err: any) {
-            core.info('---- DEBUG OUTPUT START ----')
-            core.info('---- check-parameters.ts / checkParameters() - find policy via API catch error ----')
-            core.info('---- Response Data ----')
-            core.info(err.response)
-            core.info('---- DEBUG OUTPUT END ----')
+            console.log('---- DEBUG OUTPUT START ----')
+            console.log('---- check-parameters.ts / checkParameters() - find policy via API catch error ----')
+            console.log('---- Response Data ----')
+            console.log(err.response)
+            console.log('---- DEBUG OUTPUT END ----')
             console.error(err.response);
         }
 */
@@ -344,33 +343,33 @@ export async function checkParameters (parameters:any):Promise<string>  {
 
     //this will go away in thex version of the action, function is deprecated - start
     if ( parameters.request_policy != ""){
-        core.info('Policy file download required')
+        console.log('Policy file download required')
         policyCommand = buildJavaCommand('java -jar pipeline-scan.jar -vid '+parameters.vid+' -vkey '+parameters.vkey+' --request_policy "'+parameters.request_policy+'"')
         const policyDownloadOutput = await getPolicyFile(policyCommand,parameters)
 
         if (parameters.debug == 1 ){
-            core.info('---- DEBUG OUTPUT START ----')
-            core.info('---- check-parameters.ts / checkParameters() - if request policy == true ----')
-            core.info('---- Policy Download command: '+policyCommand)
-            core.info('---- Policy Downlaod Output: '+policyDownloadOutput)
-            core.info('---- DEBUG OUTPUT END ----')
+            console.log('---- DEBUG OUTPUT START ----')
+            console.log('---- check-parameters.ts / checkParameters() - if request policy == true ----')
+            console.log('---- Policy Download command: '+policyCommand)
+            console.log('---- Policy Downlaod Output: '+policyDownloadOutput)
+            console.log('---- DEBUG OUTPUT END ----')
         }
 
         var policyFileName = parameters.request_policy.replace(/ /gi, "_")
-        core.info('Policy Filen Name: '+policyFileName)
+        console.log('Policy Filen Name: '+policyFileName)
         scanCommand += " --policy_file "+policyFileName+".json"
     }
     //this will go away in thex version of the action, function is deprecated - end
         
-    core.info('create pipeline-scan scan command')
+    console.log('create pipeline-scan scan command')
     Object.entries(parameters).forEach(([key, value], index) => {
         if ( key != 'vid' && key != 'vkey' && key != 'run_method' && key != 'request_policy' && key != 'veracode_policy_name' && key != 'artifact_name' && value != "") {
                 
             if (parameters.debug == 1 ){
-                core.info('---- DEBUG OUTPUT START ----')
-                core.info('---- check-parameters.ts / checkParameters() - run full scan----')
-                core.info('---- Parameter: '+key+' value: '+value)
-                 core.info('---- DEBUG OUTPUT END ----')
+                console.log('---- DEBUG OUTPUT START ----')
+                console.log('---- check-parameters.ts / checkParameters() - run full scan----')
+                console.log('---- Parameter: '+key+' value: '+value)
+                 console.log('---- DEBUG OUTPUT END ----')
             }
             if ( key != "debug" && key != "store_baseline_file" && key != "store_baseline_file_branch" && key != "create_baseline_from" && key != "fail_build" ) {
                 if ( key == "include" ){
@@ -383,10 +382,10 @@ export async function checkParameters (parameters:any):Promise<string>  {
     
 
             if (parameters.debug == 1 ){
-                core.info('---- DEBUG OUTPUT START ----')
-                core.info('---- check-parameters.ts / checkParameters() - run full scan----')
-                core.info('---- Pipeline Scan Command: '+scanCommand)
-                core.info('---- DEBUG OUTPUT END ----')
+                console.log('---- DEBUG OUTPUT START ----')
+                console.log('---- check-parameters.ts / checkParameters() - run full scan----')
+                console.log('---- Pipeline Scan Command: '+scanCommand)
+                console.log('---- DEBUG OUTPUT END ----')
             }
         }
     });
@@ -394,10 +393,10 @@ export async function checkParameters (parameters:any):Promise<string>  {
 
 
     if (parameters.debug == 1 ){
-        core.info('---- DEBUG OUTPUT START ----')
-        core.info('---- check-parameters.ts / checkParameters() - return value ----')
-        core.info('---- Pipeline Scan Command: '+scanCommand)
-        core.info('---- DEBUG OUTPUT END ----')
+        console.log('---- DEBUG OUTPUT START ----')
+        console.log('---- check-parameters.ts / checkParameters() - return value ----')
+        console.log('---- Pipeline Scan Command: '+scanCommand)
+        console.log('---- DEBUG OUTPUT END ----')
     }
 
     return scanCommand

@@ -1,5 +1,4 @@
 import * as sjcl from 'sjcl'
-import * as util from 'util'
 import * as crypto from 'crypto'
 
 
